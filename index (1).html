@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智慧停車場車牌辨識與計費模擬系統</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 style="margin:0;font-size:20px;">智慧停車場車牌辨識與計費模擬系統</h1>
+        <div style="color:var(--muted);font-size:13px;margin-top:4px;">
+          防重複入場 ｜ 防不在場出場 ｜ 未滿 30 分鐘免費 ｜ 逾 30 分鐘每小時 NT$ 40（無條件進位）｜ 身障與孕婦優先車位
+        </div>
+      </div>
+      <div class="row">
+        <span id="clock" style="font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600;"></span>
+        <select id="speedSelect">
+          <option value="1">真實時間（1秒 = 1秒）</option>
+          <option value="60">測試加速（1秒 = 1分）</option>
+          <option value="600" selected>展示加速（1秒 = 10分）</option>
+        </select>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="card"><div class="stat-label">總車位</div><div class="stat-val" id="totalSlots">15</div></div>
+      <div class="card"><div class="stat-label">剩餘空位</div><div class="stat-val" id="freeSlots">15</div></div>
+      <div class="card"><div class="stat-label">目前在場車輛</div><div class="stat-val" id="activeCount">0</div></div>
+      <div class="card"><div class="stat-label">今日累積收益</div><div class="stat-val" id="revenue">NT$ 0</div></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:16px;">入口車牌辨識（入場）</h2>
+        <label for="entryPlate">車牌號碼與車輛身分</label>
+        <div class="row">
+          <input id="entryPlate" class="input-flex" placeholder="例如 ABC-1234" />
+          <select id="entryType">
+            <option value="normal">一般車輛</option>
+            <option value="disabled">♿ 身障優先</option>
+            <option value="pregnant">🤰 孕婦/親子優先</option>
+          </select>
+          <button class="secondary" type="button" onclick="randomPlate('entryPlate')">隨機</button>
+          <button type="button" onclick="handleEntry()">偵測入場</button>
+        </div>
+        <div id="entryMsg" class="alert">等待車輛進場…</div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:16px;">出口車牌辨識（結算出場）</h2>
+        <label for="exitPlate">車牌號碼（可手動輸入或從在場清單選取）</label>
+        <div class="row">
+          <input id="exitPlate" class="input-flex" placeholder="輸入離場車牌" />
+          <select id="activeSelect" onchange="document.getElementById('exitPlate').value=this.value">
+            <option value="">-- 在場車輛 --</option>
+          </select>
+          <button class="warn" type="button" onclick="handleExit()">偵測出場並計費</button>
+        </div>
+        <div id="exitMsg" class="alert">等待車輛出場…</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:16px;">即時車位地圖</h2>
+        <div class="legend">
+          <span>🟦 A-01~A-02 身障優先</span>
+          <span>🩷 A-03~A-04 孕婦/親子優先</span>
+          <span>🟩 空位</span>
+          <span>🟥 已停放</span>
+        </div>
+      </div>
+      <div id="slotMap" class="slots"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0;font-size:16px;">進出與阻擋紀錄</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>模擬時間</th>
+              <th>車牌</th>
+              <th>身分</th>
+              <th>事件</th>
+              <th>停留時間</th>
+              <th>金額</th>
+              <th>狀態</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
